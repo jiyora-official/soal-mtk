@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kuis Matematika Harian</title>
+  <style>
+    :root {
+      --bg-page: #f8fafc;
+      --bg-card: #ffffff;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --border-color: #e2e8f0;
+      --primary: #16a34a;
+      --primary-hover: #15803d;
+      --primary-soft: #f0fdf4;
+      --success-bg: #dcfce7;
+      --success-border: #16a34a;
+      --success-text: #14532d;
+      --error-bg: #fee2e2;
+      --error-border: #dc2626;
+      --error-text: #7f1d1d;
+      --warning-bg: #fef9c3;
+      --warning-text: #854d0e;
+      --radius: 14px;
+      --shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.6;
+      padding: 24px 16px 64px;
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .header {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .badge.archive {
+      background: var(--warning-bg);
+      color: var(--warning-text);
+    }
+
+    .date-label {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .header h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .header p {
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+    }
+
+    .progress-bar-wrap {
+      margin-top: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    /* Status States (Loading, Empty, Error) */
+    .state-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 40px 24px;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+
+    .spinner {
+      width: 38px;
+      height: 38px;
+      border: 3.5px solid var(--border-color);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 14px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .state-card h2 {
+      font-size: 1.15rem;
+      margin-bottom: 8px;
+    }
+
+    .state-card p {
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+      max-width: 480px;
+      margin: 0 auto 20px;
+    }
+
+    /* Score Banner */
+    .score-banner {
+      background: var(--bg-card);
+      border: 2px solid var(--primary);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow);
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .score-banner.visible {
+      display: flex;
+    }
+
+    .score-info h2 {
+      font-size: 1.35rem;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .score-info p {
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+    }
+
+    .score-pill {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 800;
+      font-size: 1.4rem;
+      padding: 12px 20px;
+      border-radius: 12px;
+    }
+
+    /* Question Cards */
+    .quiz-list {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .question-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+      transition: border-color 0.2s ease;
+    }
+
+    .question-number {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--primary);
+      margin-bottom: 8px;
+    }
+
+    .question-text {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 16px;
+      white-space: pre-line;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .option-label {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border: 1.5px solid var(--border-color);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      background: #fff;
+      user-select: none;
+    }
+
+    .option-label:hover:not(.disabled) {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .option-label input[type="radio"] {
+      accent-color: var(--primary);
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .option-label.disabled {
+      cursor: default;
+    }
+
+    .option-label.disabled input[type="radio"] {
+      cursor: default;
+    }
+
+    .option-key {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: #f1f5f9;
+      color: var(--text-secondary);
+      font-weight: 700;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+    }
+
+    .option-label.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .option-label.selected .option-key {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    /* Post-submission Option States */
+    .option-label.correct {
+      border-color: var(--success-border);
+      background: var(--success-bg);
+      color: var(--success-text);
+    }
+
+    .option-label.correct .option-key {
+      background: var(--success-border);
+      color: #fff;
+    }
+
+    .option-label.wrong {
+      border-color: var(--error-border);
+      background: var(--error-bg);
+      color: var(--error-text);
+    }
+
+    .option-label.wrong .option-key {
+      background: var(--error-border);
+      color: #fff;
+    }
+
+    .status-tag {
+      margin-left: auto;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .option-label.correct .status-tag {
+      background: rgba(22, 163, 74, 0.15);
+      color: var(--success-text);
+    }
+
+    .option-label.wrong .status-tag {
+      background: rgba(220, 38, 38, 0.15);
+      color: var(--error-text);
+    }
+
+    /* Explanation Box (Hidden until submitted) */
+    .explanation-box {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border-left: 4px solid var(--primary);
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+    }
+
+    .explanation-box strong {
+      display: block;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    /* Buttons */
+    .actions-bar {
+      margin-top: 24px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 22px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.99);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      width: 100%;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: var(--text-primary);
+    }
+
+    .btn-secondary:hover {
+      background: #cbd5e1;
+    }
+
+    /* Confirmation Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      max-width: 400px;
+      width: 100%;
+      padding: 24px;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15);
+    }
+
+    .modal-box h3 {
+      font-size: 1.15rem;
+      margin-bottom: 8px;
+    }
+
+    .modal-box p {
+      color: var(--text-secondary);
+      font-size: 0.92rem;
+      margin-bottom: 20px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (min-width: 600px) {
+      .options-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      .btn-primary {
+        width: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="header">
+      <div class="header-top">
+        <span id="modeBadge" class="badge">Soal Hari Ini</span>
+        <span id="dateDisplay" class="date-label">Memuat tanggal...</span>
+      </div>
+      <h1>Kuis Matematika Harian</h1>
+      <p>Asah kemampuan berhitung dan logika matematika setiap hari.</p>
+      <div id="progressWrap" class="progress-bar-wrap hidden">
+        <span id="progressText">Terjawab: 0 dari 0 soal</span>
+      </div>
+    </header>
+
+    <!-- Loading State -->
+    <section id="loadingState" class="state-card">
+      <div class="spinner"></div>
+      <h2>Memuat Soal Harian...</h2>
+      <p>Mengambil paket soal terbaru dari Google Sheets.</p>
+    </section>
+
+    <!-- Error State -->
+    <section id="errorState" class="state-card hidden">
+      <h2>Gagal Memuat Data Spreadsheet</h2>
+      <p id="errorMessage">Pastikan akses berbagi spreadsheet diatur ke "Siapa saja yang memiliki link (Pelihat)".</p>
+      <button type="button" class="btn btn-primary" onclick="loadQuestionsFromSheet()">Coba Muat Ulang</button>
+    </section>
+
+    <!-- Empty State (Soal hari ini belum tersedia) -->
+    <section id="emptyState" class="state-card hidden">
+      <h2>Soal Hari Ini Sedang Disiapkan</h2>
+      <p>Belum ada soal yang dijadwalkan untuk tanggal hari ini. Anda tetap bisa berlatih menggunakan soal dari tanggal sebelumnya.</p>
+      <button type="button" class="btn btn-primary" onclick="loadRandomPreviousQuestions()">
+        Coba Soal Acak dari Tanggal Sebelumnya
+      </button>
+    </section>
+
+    <!-- Score Summary Banner (Muncul setelah selesai) -->
+    <section id="scoreBanner" class="score-banner">
+      <div class="score-info">
+        <h2 id="scoreHeading">Benar 0 dari 0 soal</h2>
+        <p id="scoreSubtext">Periksa pembahasan di bawah untuk mempelajari setiap langkah penyelesaian.</p>
+      </div>
+      <div id="scorePercentage" class="score-pill">0%</div>
+    </section>
+
+    <!-- Quiz Container -->
+    <main id="quizContainer" class="hidden">
+      <div id="questionsList" class="quiz-list"></div>
+
+      <div class="actions-bar">
+        <button id="submitBtn" type="button" class="btn btn-primary" onclick="openConfirmModal()">
+          Selesai &amp; Cek Jawaban
+        </button>
+        <button id="retryBtn" type="button" class="btn btn-secondary hidden" onclick="resetQuiz()">
+          Ulangi Latihan
+        </button>
+      </div>
+    </main>
+  </div>
+
+  <!-- Confirmation Modal -->
+  <div id="confirmModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-box">
+      <h3 id="modalTitle">Yakin ingin menyelesaikan kuis?</h3>
+      <p id="modalDesc">Setelah selesai, jawaban tidak dapat diubah lagi dan kunci jawaban beserta pembahasan akan ditampilkan.</p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" onclick="closeConfirmModal()">Batal</button>
+        <button type="button" class="btn btn-primary" onclick="finalizeQuiz()">Ya, Lihat Hasil</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. KONFIGURASI GOOGLE SHEETS (Sudah terhubung ke spreadsheet Data-Soal)
+    // =========================================================================
+    const SPREADSHEET_URL = "https://docs.google.com/spreadsheets/d/14QwHmSkg1759U-LhAi5AXGzNcH6Hj66jzomUltPdJ9g/edit?usp=drivesdk";
+    const SHEET_NAME = "soal_harian";
+
+    // =========================================================================
+    // 2. STATE APLIKASI
+    // =========================================================================
+    let allSheetQuestions = [];
+    let currentQuestions = [];
+    let userAnswers = {};
+    let isSubmitted = false;
+    const OPTION_LETTERS = ["A", "B", "C", "D"];
+
+    // Elemen DOM
+    const elDateDisplay = document.getElementById("dateDisplay");
+    const elModeBadge = document.getElementById("modeBadge");
+    const elProgressWrap = document.getElementById("progressWrap");
+    const elProgressText = document.getElementById("progressText");
+    const elLoading = document.getElementById("loadingState");
+    const elError = document.getElementById("errorState");
+    const elErrorMsg = document.getElementById("errorMessage");
+    const elEmpty = document.getElementById("emptyState");
+    const elScoreBanner = document.getElementById("scoreBanner");
+    const elQuizContainer = document.getElementById("quizContainer");
+    const elQuestionsList = document.getElementById("questionsList");
+    const elSubmitBtn = document.getElementById("submitBtn");
+    const elRetryBtn = document.getElementById("retryBtn");
+    const elConfirmModal = document.getElementById("confirmModal");
+    const elModalDesc = document.getElementById("modalDesc");
+
+    // =========================================================================
+    // 3. UTILITAS TANGGAL (WIB) & PARSING GOOGLE SHEETS
+    // =========================================================================
+    function extractSpreadsheetId(urlOrId) {
+      const trimmed = String(urlOrId || "").trim();
+      if (!trimmed || trimmed.includes("GANTI-DENGAN")) return null;
+      const match = trimmed.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+      return match ? match[1] : trimmed;
+    }
+
+    function getTodayWIB() {
+      const formatter = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Asia/Jakarta",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+      });
+      return formatter.format(new Date());
+    }
+
+    function formatIndonesianDate(isoDateStr) {
+      const [year, month, day] = isoDateStr.split("-").map(Number);
+      const dateObj = new Date(Date.UTC(year, month - 1, day));
+      return new Intl.DateTimeFormat("id-ID", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+        timeZone: "UTC"
+      }).format(dateObj);
+    }
+
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function getCellText(cell) {
+      if (!cell) return "";
+      if (cell.f !== undefined && cell.f !== null) return String(cell.f).trim();
+      if (cell.v !== undefined && cell.v !== null) return String(cell.v).trim();
+      return "";
+    }
+
+    function parseSheetDate(cell) {
+      if (!cell) return "";
+      const rawV = cell.v != null ? String(cell.v).trim() : "";
+      const rawF = cell.f != null ? String(cell.f).trim() : "";
+
+      const gvizMatch = rawV.match(/^Date\((\d{4}),(\d{1,2}),(\d{1,2})/);
+      if (gvizMatch) {
+        const y = gvizMatch[1];
+        const m = String(Number(gvizMatch[2]) + 1).padStart(2, "0");
+        const d = String(Number(gvizMatch[3])).padStart(2, "0");
+        return `${y}-${m}-${d}`;
+      }
+
+      const candidate = rawF || rawV;
+      const isoMatch = candidate.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/);
+      if (isoMatch) {
+        const y = isoMatch[1];
+        const m = String(Number(isoMatch[2])).padStart(2, "0");
+        const d = String(Number(isoMatch[3])).padStart(2, "0");
+        return `${y}-${m}-${d}`;
+      }
+
+      const dmyMatch = candidate.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
+      if (dmyMatch) {
+        const d = String(Number(dmyMatch[1])).padStart(2, "0");
+        const m = String(Number(dmyMatch[2])).padStart(2, "0");
+        const y = dmyMatch[3];
+        return `${y}-${m}-${d}`;
+      }
+
+      return candidate;
+    }
+
+    function showSection(sectionName) {
+      elLoading.classList.add("hidden");
+      elError.classList.add("hidden");
+      elEmpty.classList.add("hidden");
+      elQuizContainer.classList.add("hidden");
+      elScoreBanner.classList.remove("visible");
+
+      if (sectionName === "loading") elLoading.classList.remove("hidden");
+      if (sectionName === "error") elError.classList.remove("hidden");
+      if (sectionName === "empty") elEmpty.classList.remove("hidden");
+      if (sectionName === "quiz") elQuizContainer.classList.remove("hidden");
+    }
+
+    // =========================================================================
+    // 4. PENGAMBILAN DATA DARI GOOGLE SHEETS
+    // =========================================================================
+    async function loadQuestionsFromSheet() {
+      const todayWIB = getTodayWIB();
+      elDateDisplay.textContent = `${formatIndonesianDate(todayWIB)} (WIB)`;
+      elModeBadge.textContent = "Soal Hari Ini";
+      elModeBadge.classList.remove("archive");
+
+      const spreadsheetId = extractSpreadsheetId(SPREADSHEET_URL);
+      if (!spreadsheetId) {
+        elErrorMsg.textContent =
+          "URL Google Sheets belum diisi pada variabel SPREADSHEET_URL.";
+        showSection("error");
+        return;
+      }
+
+      showSection("loading");
+
+      try {
+        const endpoint = `https://docs.google.com/spreadsheets/d/${spreadsheetId}/gviz/tq?tqx=out:json&headers=1&sheet=${encodeURIComponent(SHEET_NAME)}`;
+        const response = await fetch(endpoint);
+
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status} - Tidak dapat mengakses Google Sheets.`);
+        }
+
+        const rawText = await response.text();
+        const startIdx = rawText.indexOf("{");
+        const endIdx = rawText.lastIndexOf("}");
+
+        if (startIdx === -1 || endIdx === -1) {
+          throw new Error("Format respons tidak valid. Pastikan akses spreadsheet diatur ke 'Siapa saja yang memiliki link (Pelihat)'.");
+        }
+
+        const parsed = JSON.parse(rawText.substring(startIdx, endIdx + 1));
+
+        if (parsed.status === "error") {
+          const msg = parsed.errors?.[0]?.detailed_message || "Nama sheet tidak ditemukan atau spreadsheet belum dibagikan.";
+          throw new Error(msg);
+        }
+
+        const cols = (parsed.table.cols || []).map((c) => String(c.label || "").trim().toLowerCase());
+        const rows = parsed.table.rows || [];
+
+        allSheetQuestions = rows
+          .map((row, idx) => {
+            const cells = row.c || [];
+            const getByHeader = (names, fallbackIdx) => {
+              const colIdx = cols.findIndex((c) => names.includes(c));
+              return cells[colIdx !== -1 ? colIdx : fallbackIdx];
+            };
+
+            const questionDate = parseSheetDate(getByHeader(["tanggal", "question_date", "date"], 0));
+            const questionText = getCellText(getByHeader(["soal", "question_text", "pertanyaan"], 1));
+            const optA = getCellText(getByHeader(["pilihan_a", "option_a", "a"], 2));
+            const optB = getCellText(getByHeader(["pilihan_b", "option_b", "b"], 3));
+            const optC = getCellText(getByHeader(["pilihan_c", "option_c", "c"], 4));
+            const optD = getCellText(getByHeader(["pilihan_d", "option_d", "d"], 5));
+            const correctRaw = getCellText(getByHeader(["kunci_jawaban", "correct_answer", "kunci"], 6));
+            const explanation = getCellText(getByHeader(["pembahasan", "explanation"], 7));
+
+            const options = [
+              { letter: "A", text: optA },
+              { letter: "B", text: optB },
+              { letter: "C", text: optC },
+              { letter: "D", text: optD }
+            ].filter((o) => o.text !== "");
+
+            return {
+              id: `row_${idx + 2}`,
+              question_date: questionDate,
+              question_text: questionText,
+              options,
+              correct_answer: correctRaw.toUpperCase(),
+              explanation: explanation || "Tidak ada pembahasan tambahan."
+            };
+          })
+          .filter((q) => q.question_date && q.question_text && q.options.length >= 2);
+
+        const todaysQuestions = allSheetQuestions.filter((q) => q.question_date === todayWIB);
+
+        if (todaysQuestions.length === 0) {
+          elProgressWrap.classList.add("hidden");
+          showSection("empty");
+          return;
+        }
+
+        setupQuiz(todaysQuestions);
+      } catch (err) {
+        console.error("Google Sheets Error:", err);
+        elErrorMsg.textContent = `Gagal memuat soal: ${err.message}`;
+        showSection("error");
+      }
+    }
+
+    function loadRandomPreviousQuestions() {
+      const todayWIB = getTodayWIB();
+      const previousQuestions = allSheetQuestions.filter((q) => q.question_date < todayWIB);
+
+      if (previousQuestions.length === 0) {
+        elErrorMsg.textContent =
+          "Belum ada soal dengan tanggal sebelum hari ini di dalam spreadsheet.";
+        showSection("error");
+        return;
+      }
+
+      const shuffled = [...previousQuestions].sort(() => Math.random() - 0.5).slice(0, 5);
+      elModeBadge.textContent = "Mode Arsip (Soal Acak)";
+      elModeBadge.classList.add("archive");
+      setupQuiz(shuffled);
+    }
+
+    // =========================================================================
+    // 5. RENDER KUIS & INTERAKSI PENGGUNA
+    // =========================================================================
+    function resolveCorrectLetter(question) {
+      const raw = String(question.correct_answer || "").trim();
+      const upper = raw.toUpperCase();
+      if (OPTION_LETTERS.includes(upper)) return upper;
+
+      const matched = question.options.find(
+        (opt) => opt.text.trim().toLowerCase() === raw.toLowerCase()
+      );
+      return matched ? matched.letter : upper;
+    }
+
+    function setupQuiz(questions) {
+      currentQuestions = questions.map((q) => ({
+        ...q,
+        resolvedCorrectLetter: resolveCorrectLetter(q)
+      }));
+
+      userAnswers = {};
+      isSubmitted = false;
+
+      elSubmitBtn.classList.remove("hidden");
+      elRetryBtn.classList.add("hidden");
+      elScoreBanner.classList.remove("visible");
+      elProgressWrap.classList.remove("hidden");
+
+      renderQuestions();
+      updateProgress();
+      showSection("quiz");
+    }
+
+    function renderQuestions() {
+      elQuestionsList.innerHTML = "";
+
+      currentQuestions.forEach((q, index) => {
+        const card = document.createElement("article");
+        card.className = "question-card";
+        card.id = `question-card-${q.id}`;
+
+        const selectedLetter = userAnswers[q.id] || null;
+
+        const optionsHTML = q.options
+          .map((opt) => {
+            const isChecked = selectedLetter === opt.letter;
+            let stateClass = isChecked ? "selected" : "";
+            let statusTag = "";
+
+            if (isSubmitted) {
+              stateClass = "disabled";
+              const isRightAnswer = opt.letter === q.resolvedCorrectLetter;
+              if (isRightAnswer) {
+                stateClass += " correct";
+                statusTag = `<span class="status-tag">Jawaban Benar</span>`;
+              } else if (isChecked && !isRightAnswer) {
+                stateClass += " wrong";
+                statusTag = `<span class="status-tag">Jawaban Anda</span>`;
+              }
+            }
+
+            return `
+              <label class="option-label ${stateClass}">
+                <input
+                  type="radio"
+                  name="question_${q.id}"
+                  value="${opt.letter}"
+                  ${isChecked ? "checked" : ""}
+                  ${isSubmitted ? "disabled" : ""}
+                  onchange="handleSelectOption('${q.id}', '${opt.letter}')"
+                />
+                <span class="option-key">${opt.letter}</span>
+                <span>${escapeHTML(opt.text)}</span>
+                ${statusTag}
+              </label>
+            `;
+          })
+          .join("");
+
+        const explanationHTML = isSubmitted
+          ? `
+            <div class="explanation-box">
+              <strong>Kunci Jawaban: ${q.resolvedCorrectLetter} — Pembahasan:</strong>
+              <div>${escapeHTML(q.explanation)}</div>
+            </div>
+          `
+          : "";
+
+        card.innerHTML = `
+          <div class="question-number">Soal ${index + 1} dari ${currentQuestions.length}</div>
+          <div class="question-text">${escapeHTML(q.question_text)}</div>
+          <div class="options-grid">
+            ${optionsHTML}
+          </div>
+          ${explanationHTML}
+        `;
+
+        elQuestionsList.appendChild(card);
+      });
+    }
+
+    function handleSelectOption(questionId, letter) {
+      if (isSubmitted) return;
+      userAnswers[questionId] = letter;
+      updateProgress();
+
+      const card = document.getElementById(`question-card-${questionId}`);
+      if (!card) return;
+      card.querySelectorAll(".option-label").forEach((label) => {
+        const input = label.querySelector("input");
+        label.classList.toggle("selected", input && input.value === letter);
+      });
+    }
+
+    function updateProgress() {
+      const answeredCount = Object.keys(userAnswers).length;
+      const total = currentQuestions.length;
+      elProgressText.textContent = `Terjawab: ${answeredCount} dari ${total} soal`;
+    }
+
+    // =========================================================================
+    // 6. KONFIRMASI, PENILAIAN & ULANGI LATIHAN
+    // =========================================================================
+    function openConfirmModal() {
+      if (isSubmitted) return;
+      const unanswered = currentQuestions.length - Object.keys(userAnswers).length;
+      if (unanswered > 0) {
+        elModalDesc.textContent = `Anda masih memiliki ${unanswered} soal yang belum dijawab. Yakin ingin menyelesaikan kuis sekarang?`;
+      } else {
+        elModalDesc.textContent =
+          "Yakin ingin menyelesaikan kuis? Jawaban akan dikunci dan pembahasan akan ditampilkan.";
+      }
+      elConfirmModal.classList.add("open");
+    }
+
+    function closeConfirmModal() {
+      elConfirmModal.classList.remove("open");
+    }
+
+    function finalizeQuiz() {
+      closeConfirmModal();
+      isSubmitted = true;
+
+      let correctCount = 0;
+      currentQuestions.forEach((q) => {
+        if (userAnswers[q.id] === q.resolvedCorrectLetter) {
+          correctCount++;
+        }
+      });
+
+      const total = currentQuestions.length;
+      const percentage = total > 0 ? Math.round((correctCount / total) * 100) : 0;
+
+      document.getElementById("scoreHeading").textContent =
+        `Benar ${correctCount} dari ${total} soal`;
+      document.getElementById("scoreSubtext").textContent =
+        percentage === 100
+          ? "Sempurna! Semua soal berhasil dijawab dengan tepat."
+          : "Periksa tanda hijau (benar), merah (salah), dan pembahasan singkat di bawah.";
+      document.getElementById("scorePercentage").textContent = `${percentage}%`;
+
+      elScoreBanner.classList.add("visible");
+      elSubmitBtn.classList.add("hidden");
+      elRetryBtn.classList.remove("hidden");
+
+      renderQuestions();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function resetQuiz() {
+      userAnswers = {};
+      isSubmitted = false;
+      elScoreBanner.classList.remove("visible");
+      elSubmitBtn.classList.remove("hidden");
+      elRetryBtn.classList.add("hidden");
+      updateProgress();
+      renderQuestions();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    elConfirmModal.addEventListener("click", (e) => {
+      if (e.target === elConfirmModal) closeConfirmModal();
+    });
+
+    document.addEventListener("DOMContentLoaded", loadQuestionsFromSheet);
+  </script>
+</body>
+</html>
